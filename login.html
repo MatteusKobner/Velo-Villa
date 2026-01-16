@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Velo & Villa | Acesso VIP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #c5a059;
+            --black: #0a0a0a;
+            --white: #ffffff;
+        }
+
+        body {
+            background-color: var(--black);
+            color: var(--white);
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; /* Evita scrolls desnecessários no login */
+        }
+
+        .login-container {
+            background: #111;
+            padding: 40px;
+            border: 1px solid rgba(197, 160, 89, 0.3);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+        }
+
+        h2 span { color: var(--gold); }
+
+        .input-group { margin-bottom: 20px; text-align: left; }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: white;
+            box-sizing: border-box;
+            outline: none;
+            transition: 0.3s;
+            border-radius: 0; /* Estilo flat de luxo */
+        }
+
+        input:focus { border-color: var(--gold); background: #222; }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: var(--gold);
+            color: black;
+            border: none;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.3s;
+            letter-spacing: 1px;
+        }
+
+        button:hover { background: var(--white); }
+
+        #erro {
+            color: #a52929;
+            font-size: 0.8rem;
+            margin-top: 15px;
+            display: none;
+            background: rgba(255, 77, 77, 0.1);
+            padding: 10px;
+            border: 1px solid #ff4d4d;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 25px;
+            color: #666;
+            text-decoration: none;
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+
+        .back-link:hover { color: var(--gold); }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <h2>VELO <span>&</span> VILLA</h2>
+        <p style="font-size: 0.7rem; color: #888; margin-bottom: 25px; letter-spacing: 2px;">AUTHENTICATION GATEWAY</p>
+
+        <form id="login-form">
+            <div class="input-group">
+                <input type="email" id="email" placeholder="E-mail" required autocomplete="email">
+            </div>
+            <div class="input-group">
+                <input type="password" id="password" placeholder="Senha" required autocomplete="current-password">
+            </div>
+            
+            <button type="submit">Entrar na Vitrine</button>
+            <div id="erro">E-mail ou senha incorretos.</div>
+        </form>
+
+        <a href="index.html" class="back-link">Voltar para a Vitrine Pública</a>
+    </div>
+
+    <script>
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const emailInput = document.getElementById('email').value.trim().toLowerCase();
+            const senhaInput = document.getElementById('password').value;
+            const divErro = document.getElementById('erro');
+            
+            // Oculta erro anterior
+            divErro.style.display = "none";
+    
+            // 1. CHECAGEM DO ADMINISTRADOR (Sua credencial mestre)
+            if (emailInput === "admin@velovilla.com" && senhaInput === "master2024") {
+                const adminUser = { 
+                    nome: "Administrador Geral", 
+                    email: "admin@velovilla.com", 
+                    role: "ADMIN" 
+                };
+                
+                localStorage.setItem('usuario_vv', JSON.stringify(adminUser));
+                sessionStorage.setItem('logado', 'true');
+                
+                window.location.href = 'admin.html'; 
+                return;
+            }
+    
+            // 2. CHECAGEM DE CLIENTES CADASTRADOS (Puxando do LocalStorage)
+            const listaUsuarios = JSON.parse(localStorage.getItem('usuarios_cadastrados')) || [];
+            const usuarioEncontrado = listaUsuarios.find(u => 
+                u.email.toLowerCase() === emailInput && u.senha === senhaInput
+            );
+    
+            if (usuarioEncontrado) {
+                // Remove a senha do objeto antes de salvar por segurança
+                const sessaoUsuario = { ...usuarioEncontrado };
+                delete sessaoUsuario.senha;
+
+                localStorage.setItem('usuario_vv', JSON.stringify(sessaoUsuario));
+                sessionStorage.setItem('logado', 'true');
+                
+                window.location.href = 'index.html';
+            } else {
+                divErro.style.display = "block";
+                // Efeito visual de "shake" no erro (opcional, mas profissional)
+                divErro.style.animation = "shake 0.3s";
+            }
+        });
+    </script>
+</body>
+</html>

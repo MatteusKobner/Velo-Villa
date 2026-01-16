@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>VV | Dashboard Administrativo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* Reset para garantir que nada do index apareça aqui */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body { 
+            background: #0a0a0a; 
+            color: #ffffff; 
+            font-family: 'Inter', sans-serif; 
+            padding: 40px; 
+            min-height: 100vh;
+        }
+
+        header {
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            border-bottom: 1px solid #1a1a1a;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        h1 { font-size: 1.5rem; font-weight: 600; }
+        h1 span { color: #00ff00; } /* Verde Neon mantido conforme solicitado */
+
+        .stats { display: flex; gap: 20px; margin-bottom: 30px; }
+        
+        .stat-box { 
+            background: #141414; 
+            padding: 20px; 
+            border: 1px solid #222;
+            border-radius: 8px;
+            flex: 1; 
+        }
+
+        .stat-box small { color: #666; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 1px; }
+        .stat-box h2 { font-size: 2rem; margin-top: 5px; }
+
+        .card { 
+            background: #141414; 
+            border: 1px solid #222; 
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { 
+            background: #1a1a1a; 
+            text-align: left; 
+            padding: 15px; 
+            color: #666; 
+            font-size: 0.75rem; 
+            text-transform: uppercase; 
+        }
+        td { padding: 15px; border-bottom: 1px solid #1a1a1a; font-size: 0.9rem; }
+
+        .btn-delete { 
+            background: rgba(255, 77, 77, 0.1); 
+            border: 1px solid #ff4d4d; 
+            color: #ff4d4d; 
+            padding: 6px 12px; 
+            border-radius: 4px;
+            cursor: pointer; 
+            transition: 0.3s; 
+        }
+        .btn-delete:hover { background: #ff4d4d; color: white; }
+
+        .btn-sair {
+            background: transparent;
+            border: 1px solid #333;
+            color: #eee;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-sair:hover { background: #fff; color: #000; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Painel de Controle <span>Velo & Villa</span></h1>
+        <button class="btn-sair" onclick="window.location.href='index.html'">Sair</button>
+    </header>
+
+    <div class="stats">
+        <div class="stat-box">
+            <small>Total de Leads</small>
+            <h2 id="total-users">0</h2>
+        </div>
+        <div class="stat-box">
+            <small>Status do Banco</small>
+            <h2 style="color: #00ff00;">ATIVO</h2>
+        </div>
+    </div>
+
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome do Cliente</th>
+                    <th>E-mail</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>
+            <tbody id="tabela-corpo"></tbody>
+        </table>
+    </div>
+
+    <script>
+        // SEGURANÇA: Verifica se é Admin ao carregar
+        window.onload = function() {
+            const user = JSON.parse(localStorage.getItem('usuario_vv'));
+            
+            // Verifica se o e-mail logado é o administrativo
+            if (!user || user.email !== "admin@velovilla.com") {
+                alert("Acesso restrito. Faça login com a conta de Administrador.");
+                window.location.href = "login.html";
+            } else {
+                renderizarUsuarios();
+            }
+        };
+
+        function renderizarUsuarios() {
+            const lista = JSON.parse(localStorage.getItem('usuarios_cadastrados')) || [];
+            const corpo = document.getElementById('tabela-corpo');
+            const totalDisplay = document.getElementById('total-users');
+            
+            totalDisplay.innerText = lista.length;
+            corpo.innerHTML = "";
+
+            if (lista.length === 0) {
+                corpo.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#666; padding: 30px;">Nenhum lead registrado no sistema.</td></tr>`;
+                return;
+            }
+
+            lista.forEach((u, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${u.nome}</td>
+                    <td>${u.email}</td>
+                    <td><button class="btn-delete" onclick="removerUsuario(${index})">Remover</button></td>
+                `;
+                corpo.appendChild(tr);
+            });
+        }
+
+        function removerUsuario(index) {
+            if(confirm("Deseja permanentemente remover este lead do sistema?")) {
+                let lista = JSON.parse(localStorage.getItem('usuarios_cadastrados')) || [];
+                lista.splice(index, 1);
+                localStorage.setItem('usuarios_cadastrados', JSON.stringify(lista));
+                renderizarUsuarios(); // Atualiza a tabela e o contador
+            }
+        }
+    </script>
+</body>
+</html>

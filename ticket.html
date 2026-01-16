@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Velo & Villa | Seu Voucher VIP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #c5a059; --black: #0a0a0a; }
+        body { background: #f4f4f4; font-family: 'Inter', sans-serif; padding: 40px; color: #333; }
+        
+        /* Container do Voucher (Estilo Original Preservado) */
+        .voucher { 
+            background: white; max-width: 700px; margin: 0 auto; 
+            border-top: 10px solid var(--gold); padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        header { text-align: center; border-bottom: 1px solid #eee; padding-bottom: 20px; }
+        h1 { font-family: 'Playfair Display', serif; letter-spacing: 2px; margin: 0; }
+        h1 span { color: var(--gold); }
+
+        .cliente-info { margin: 30px 0; font-size: 0.9rem; line-height: 1.6; }
+        .item-row { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px dashed #ccc; }
+        
+        .total-row { 
+            display: flex; justify-content: space-between; 
+            margin-top: 30px; font-weight: bold; font-size: 1.4rem; 
+            color: var(--gold); border-top: 2px solid var(--gold);
+            padding-top: 20px;
+        }
+
+        .footer-msg { text-align: center; margin-top: 40px; font-size: 0.8rem; color: #888; }
+
+        /* Controles de UI */
+        .no-print { text-align: center; margin-bottom: 20px; }
+        .btn-print { 
+            background: var(--gold); color: white; border: none; 
+            padding: 12px 25px; cursor: pointer; font-weight: bold;
+            text-transform: uppercase; transition: 0.3s;
+            margin: 5px;
+        }
+        .btn-print:hover { opacity: 0.8; transform: translateY(-2px); }
+
+        /* Ajustes para Impressão */
+        @media print { 
+            .no-print { display: none; } 
+            body { background: white; padding: 0; }
+            .voucher { box-shadow: none; width: 100%; border: 1px solid #eee; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print">
+        <button class="btn-print" onclick="window.print()">Imprimir Proposta</button>
+        <button class="btn-print" style="background:#333;" onclick="limparESair()">Voltar ao Início</button>
+    </div>
+
+    <div class="voucher">
+        <header>
+            <h1>VELO <span>&</span> VILLA</h1>
+            <p style="letter-spacing: 4px; font-size: 0.7rem; margin-top: 10px;">VOUCHER DE PROPOSTA EXCLUSIVA</p>
+        </header>
+
+        <div class="cliente-info">
+            <p><strong>CLIENTE:</strong> <span id="cliente-nome">Verificando...</span></p>
+            <p><strong>E-MAIL:</strong> <span id="cliente-email">---</span></p>
+            <p><strong>DATA:</strong> <span id="data-atual">---</span></p>
+            <p><strong>PROTOCOLO:</strong> <span id="protocolo-vip">---</span></p>
+        </div>
+
+        <div id="lista-proposta">
+            </div>
+
+        <div class="total-row">
+            <span>VALOR TOTAL INVESTIDO</span>
+            <span id="valor-total">R$ 0,00</span>
+        </div>
+
+        <div class="footer-msg">
+            <p>Esta é uma proposta preliminar gerada via Blockchain VIP V&V.</p>
+            <p>A validade deste documento é de 48 horas a partir da data de emissão.</p>
+            <p><strong>Velo & Villa Luxury Group © 2026</strong></p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. Recupera dados com segurança
+            const user = JSON.parse(localStorage.getItem('usuario_vv'));
+            const proposta = JSON.parse(localStorage.getItem('carrinho_final')) || [];
+
+            // 2. Preenche dados do cliente
+            if (user) {
+                document.getElementById('cliente-nome').innerText = user.nome.toUpperCase();
+                document.getElementById('cliente-email').innerText = user.email.toLowerCase();
+            } else {
+                document.getElementById('cliente-nome').innerText = "CONVIDADO VIP";
+            }
+
+            // 3. Gera data e protocolo aleatório de prestígio
+            document.getElementById('data-atual').innerText = new Date().toLocaleDateString('pt-BR');
+            document.getElementById('protocolo-vip').innerText = 'VV-' + Math.floor(1000 + Math.random() * 9000);
+
+            // 4. Renderiza os itens da proposta
+            const container = document.getElementById('lista-proposta');
+            let totalGeral = 0;
+
+            if (proposta.length === 0) {
+                container.innerHTML = `<p style="text-align:center; color:red; padding:20px;">Nenhum dado de proposta encontrado. Por favor, reinicie o processo.</p>`;
+                return;
+            }
+
+            let htmlItens = "";
+            proposta.forEach(item => {
+                const sub = item.imovel.preco + (item.incluiCarro ? item.veiculo.preco : 0);
+                const desconto = item.incluiCarro ? (sub * (item.descontoPercentual / 100)) : 0;
+                const precoFinal = sub - desconto;
+                totalGeral += precoFinal;
+
+                htmlItens += `
+                    <div class="item-row">
+                        <div>
+                            <strong style="text-transform: uppercase;">${item.titulo}</strong><br>
+                            <small style="color: #666;">
+                                ${item.imovel.nome} 
+                                ${item.incluiCarro ? '<span style="color:var(--gold)"> + ' + item.veiculo.nome + '</span>' : ''}
+                            </small>
+                        </div>
+                        <span style="font-weight: 600;">R$ ${precoFinal.toLocaleString('pt-BR')}</span>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = htmlItens;
+            document.getElementById('valor-total').innerText = `R$ ${totalGeral.toLocaleString('pt-BR')}`;
+        });
+
+        function limparESair() {
+            // Limpa o carrinho finalizado para evitar duplicidade em compras futuras
+            localStorage.removeItem('carrinho_final');
+            localStorage.removeItem('carrinho_atual');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

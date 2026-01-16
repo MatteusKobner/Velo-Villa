@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Velo & Villa | Real Estate & Auto Bundle</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <header id="main-header">
+        <div class="logo">VELO & VILLA</div>
+        <nav>
+            <ul>
+                <li><a href="#combos">Catálogo</a></li>
+                <li><a href="#combos">Combos Exclusivos</a></li>
+                <li><a href="javascript:void(0)" onclick="toggleConcierge()">Concierge</a></li>
+                <li id="user-area"><a href="login.html" class="btn-login">Acessar Conta</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="hero">
+            <h1>Mude de casa e ao mesmo tempo atualize sua garagem.</h1>
+            <p>Velo & Villa: a primeira plataforma de lifestyle bundles do Brasil. Imóveis selecionados com veículos que combinam com você.</p>
+        </section>
+
+        <section id="combos">
+            <h2>Nossas Curadorias</h2>
+            <div id="combo-container">
+                </div>
+        </section>
+
+        <section id="cadastro-section" class="hidden">
+            <div class="form-container">
+                <h2>Crie seu Perfil Premium</h2>
+                <p>Salve suas configurações e receba propostas personalizadas.</p>
+                <form id="registro-form">
+                    <input type="text" id="nome" placeholder="Nome Completo" required>
+                    <input type="email" id="email" placeholder="E-mail" required>
+                    <input type="password" id="senha" placeholder="Crie uma senha" required>
+                    <select id="preferencia">
+                        <option value="">Qual seu estilo de vida?</option>
+                        <option value="urbano">Urbano (Apartamento & Elétrico)</option>
+                        <option value="offroad">Aventura (Casa de Campo & 4x4)</option>
+                        <option value="luxo">Exclusivo (Mansão & Esportivo)</option>
+                        <option value="Mares">Praias (Mansão & Lanchas)</option>
+                    </select>
+                    <button type="submit">Cadastrar e Salvar Combo</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer style="margin-top: 80px; padding: 40px 20px; text-align: center; border-top: 1px solid #1a1a1a; background: #000;">
+        <p style="color: #666; font-size: 0.8rem; letter-spacing: 1px;">
+            &copy; 2026 VELO & VILLA - CURADORIA DE LUXO - POR MATTEUS KOBNER
+        </p>
+    </footer>
+
+    <div id="cart-icon" onclick="toggleCarrinho()">
+        🛒 <span id="cart-count">0</span>
+    </div>
+
+    <aside id="carrinho-sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <h2>Sua Garagem & Lar</h2>
+            <span class="close-sidebar" onclick="toggleCarrinho()">&times;</span>
+        </div>
+        <div id="cart-items">
+            </div>
+        <div class="sidebar-footer">
+            <div class="total-info">
+                <p>Total: <span id="cart-total">R$ 0,00</span></p>
+                <p id="cart-discount-text"></p>
+            </div>
+            <button class="btn-finalizar" onclick="finalizarProposta()">Finalizar Proposta</button>
+        </div>
+    </aside>
+
+    <div id="modal-resumo" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="fecharModal()">&times;</span>
+            <h2 id="resumo-titulo"></h2>
+            <div id="resumo-detalhes"></div>
+            <button class="btn-confirmar" onclick="confirmarFinal()">Confirmar e Falar com Concierge</button>
+        </div>
+    </div>
+
+    <div id="concierge-panel" class="concierge-sidebar">
+        <div class="concierge-header">
+            <h3>Atendimento Concierge</h3>
+            <span onclick="toggleConcierge()" style="cursor:pointer;">&times;</span>
+        </div>
+        <div class="concierge-body" id="concierge-chat">
+            <p class="bot-msg">Olá! Sou seu assistente Velo&Vila. Qual ambiente melhor define seu próximo capítulo?</p>
+            <div class="concierge-options">
+                <button onclick="acaoConcierge('maritimo')">Villas Marítimas</button>
+                <button onclick="acaoConcierge('floresta')">Refúgios Eco-Luxo</button>
+                <button onclick="acaoConcierge('urbano')">Ritmo Metropolitano</button>
+                <button onclick="acaoConcierge('luxuoso')">O Ápice do Prestígio</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
